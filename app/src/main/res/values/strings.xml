@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FocusVault</string>
+    <string name="accessibility_service_label">FocusVault App Blocker</string>
+    <string name="accessibility_service_description">Detects when a blocked app opens so FocusVault can lock it until you pay credits from your Screen Time Wallet.</string>
+    <string name="device_admin_label">FocusVault Hardcore Lock</string>
+    <string name="device_admin_description">Prevents accidental or impulsive uninstallation of FocusVault while apps remain on your blocklist.</string>
+    <string name="tile_label">FocusVault</string>
+</resources>
