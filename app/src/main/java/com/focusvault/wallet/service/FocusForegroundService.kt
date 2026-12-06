@@ -30,8 +30,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
@@ -170,22 +172,60 @@ class FocusForegroundService : Service(), SensorEventListener {
         sessionEnded = true
         cleanupSensorsAndJobs()
 
+        val app = application as FocusVaultApp
         val baseCredits = EconomyCalculator.calculateFocusPayout(durationMinutes, creditsPerMinute)
-        val bonusPercent = Random.nextInt(10, 31)
-        val bonusCredits = EconomyCalculator.calculateCouponBonus(baseCredits, bonusPercent)
+        val percentRange = EconomyCalculator.couponPercentRange(durationMinutes)
 
-        FocusSessionCoordinator.updateState(
-            FocusSessionState.ClaimableCoupon(
-                durationMinutes = durationMinutes,
-                baseCredits = baseCredits,
-                bonusPercent = bonusPercent,
-                bonusCredits = bonusCredits,
-                revealed = false
-            )
-        )
-        (application as? FocusVaultApp)?.feedbackManager?.triggerDoublePulseHaptic()
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        serviceScope.launch {
+            val todayCoupons = if (percentRange != null) {
+                withContext(Dispatchers.IO) {
+                    app.walletRepository.getTodayFocusBonusCouponCount()
+                }
+            } else {
+                0
+            }
+
+            if (percentRange == null || todayCoupons >= 2) {
+                val dailyLimitReached = percentRange != null && todayCoupons >= 2
+                withContext(Dispatchers.IO) {
+                    val cards = app.walletRepository.cardsFlow.firstOrNull().orEmpty()
+                    val selectedLast4 = cards.firstOrNull { it.isSelected }?.last4 ?: "4092"
+                    app.walletRepository.recordFocusCompletion(
+                        durationMinutes = durationMinutes,
+                        baseCredits = baseCredits,
+                        bonusCredits = 0.0,
+                        cardLast4 = selectedLast4
+                    )
+                }
+                FocusSessionCoordinator.updateState(
+                    FocusSessionState.CompletedNoCoupon(
+                        durationMinutes = durationMinutes,
+                        baseCredits = baseCredits,
+                        dailyLimitReached = dailyLimitReached
+                    )
+                )
+            } else {
+                val bonusPercent = Random.nextInt(percentRange.first, percentRange.last + 1)
+                val bonusCredits = EconomyCalculator.calculateCouponBonus(
+                    basePayout = baseCredits,
+                    durationMinutes = durationMinutes,
+                    bonusPercent = bonusPercent
+                )
+                FocusSessionCoordinator.updateState(
+                    FocusSessionState.ClaimableCoupon(
+                        durationMinutes = durationMinutes,
+                        baseCredits = baseCredits,
+                        bonusPercent = bonusPercent,
+                        bonusCredits = bonusCredits,
+                        isDeepWork = durationMinutes >= 60,
+                        revealed = false
+                    )
+                )
+            }
+            app.feedbackManager.triggerDoublePulseHaptic()
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+        }
     }
 
     private fun forfeitSession(reason: String) {

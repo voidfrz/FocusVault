@@ -168,6 +168,13 @@ fun FocusScreen(
                     )
                 }
 
+                is FocusSessionState.CompletedNoCoupon -> {
+                    CompletedNoCouponContent(
+                        completed = current,
+                        onDone = { viewModel.resetSessionToIdle() }
+                    )
+                }
+
                 is FocusSessionState.Forfeited -> {
                     ForfeitedFocusContent(
                         reason = current.reason,
@@ -560,6 +567,70 @@ private fun ShieldPill(icon: ImageVector, text: String) {
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(text = text, style = MaterialTheme.typography.labelMedium, color = CrispWhite)
+        }
+    }
+}
+
+@Composable
+private fun CompletedNoCouponContent(
+    completed: FocusSessionState.CompletedNoCoupon,
+    onDone: () -> Unit
+) {
+    Surface(
+        color = CharcoalSurface,
+        shape = RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, EmeraldAccent.copy(alpha = 0.45f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Bolt,
+                contentDescription = null,
+                tint = EmeraldAccent,
+                modifier = Modifier.size(48.dp)
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "Focus Session Complete!",
+                style = MaterialTheme.typography.headlineMedium,
+                color = CrispWhite,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "+${EconomyCalculator.formatCredits(completed.baseCredits)} credited (${completed.durationMinutes}m)",
+                style = TabularNumericStyle.copy(fontSize = 20.sp),
+                color = EmeraldAccent,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = if (completed.dailyLimitReached) {
+                    "Daily bonus limit reached (2/2)"
+                } else {
+                    "Sessions under 45 min earn flat base credits. Focus 45+ min to unlock bonus coupons."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (completed.dailyLimitReached) AmberGold else SlateMuted,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(22.dp))
+            Button(
+                onClick = onDone,
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = EmeraldAccent,
+                    contentColor = ObsidianBg
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                Text("Done — Back to Focus", fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

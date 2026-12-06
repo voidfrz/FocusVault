@@ -40,9 +40,11 @@ class EconomyCalculatorTest {
     }
 
     @Test
-    fun couponBonus_enforcesMinimumTwoCredits() {
-        assertEquals(2.0, EconomyCalculator.calculateCouponBonus(10.0, 10), 0.001)
-        assertEquals(9.0, EconomyCalculator.calculateCouponBonus(45.0, 20), 0.001)
+    fun couponBonus_scalesWithSessionDuration() {
+        assertEquals(0.0, EconomyCalculator.calculateCouponBonus(25.0, 25, 10), 0.001)
+        assertEquals(4.5, EconomyCalculator.calculateCouponBonus(45.0, 45, 10), 0.001)
+        assertEquals(6.75, EconomyCalculator.calculateCouponBonus(45.0, 45, 25), 0.001)
+        assertEquals(15.0, EconomyCalculator.calculateCouponBonus(60.0, 60, 25), 0.001)
     }
 
     @Test

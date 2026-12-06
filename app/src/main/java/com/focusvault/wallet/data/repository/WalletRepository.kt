@@ -12,6 +12,8 @@ import com.focusvault.wallet.domain.EconomyCalculator
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+import java.util.Calendar
+
 sealed interface OperationResult {
     data object Success : OperationResult
     data class Error(val message: String) : OperationResult
@@ -267,6 +269,19 @@ class WalletRepository(
         if (app.unlockedUntilElapsedRealtime in 1L..nowElapsedRealtime) {
             blockedAppDao.updateUnlockWindow(packageName, 0L, 0)
         }
+    }
+
+    suspend fun getTodayFocusBonusCouponCount(): Int {
+        val cal = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val startOfDay = cal.timeInMillis
+        cal.add(Calendar.DAY_OF_YEAR, 1)
+        val endOfDay = cal.timeInMillis
+        return transactionDao.countFocusBonusCouponsInRange(startOfDay, endOfDay)
     }
 
     suspend fun recordFocusCompletion(

@@ -48,10 +48,16 @@ object EconomyCalculator {
         return roundCredits(max(0.0, rawRefund))
     }
 
-    fun calculateCouponBonus(basePayout: Double, bonusPercent: Int): Double {
-        val clampedPercent = bonusPercent.coerceIn(10, 30)
-        val percentageBonus = roundCredits(basePayout * (clampedPercent / 100.0))
-        return max(2.0, percentageBonus)
+    fun couponPercentRange(durationMinutes: Int): IntRange? = when {
+        durationMinutes < 45 -> null
+        durationMinutes < 60 -> 5..15
+        else -> 10..25
+    }
+
+    fun calculateCouponBonus(basePayout: Double, durationMinutes: Int, bonusPercent: Int): Double {
+        val range = couponPercentRange(durationMinutes) ?: return 0.0
+        val clampedPercent = bonusPercent.coerceIn(range.first, range.last)
+        return roundCredits(basePayout * (clampedPercent / 100.0))
     }
 
     fun formatCountdown(millis: Long): String {

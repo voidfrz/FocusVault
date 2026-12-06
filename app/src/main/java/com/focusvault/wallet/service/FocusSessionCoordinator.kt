@@ -22,7 +22,14 @@ sealed interface FocusSessionState {
         val baseCredits: Double,
         val bonusPercent: Int,
         val bonusCredits: Double,
+        val isDeepWork: Boolean,
         val revealed: Boolean = false
+    ) : FocusSessionState
+
+    data class CompletedNoCoupon(
+        val durationMinutes: Int,
+        val baseCredits: Double,
+        val dailyLimitReached: Boolean
     ) : FocusSessionState
 
     data class Forfeited(

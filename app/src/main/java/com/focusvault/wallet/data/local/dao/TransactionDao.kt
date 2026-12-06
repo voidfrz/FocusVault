@@ -14,6 +14,18 @@ interface TransactionDao {
     @Query("SELECT COUNT(*) FROM transactions")
     suspend fun count(): Int
 
+    @Query(
+        "SELECT COUNT(*) FROM transactions " +
+            "WHERE type = 'BONUS_COUPON' " +
+            "AND title != 'Welcome Bonus' " +
+            "AND timestamp >= :startOfDayMillis " +
+            "AND timestamp < :endOfDayMillis"
+    )
+    suspend fun countFocusBonusCouponsInRange(
+        startOfDayMillis: Long,
+        endOfDayMillis: Long
+    ): Int
+
     @Insert
     suspend fun insert(transaction: TransactionEntity): Long
 }

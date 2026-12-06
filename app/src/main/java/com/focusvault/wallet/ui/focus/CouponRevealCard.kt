@@ -209,13 +209,17 @@ fun CouponRevealCard(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "REWARD COUPON READY",
+                            text = if (coupon.isDeepWork) "DEEP-WORK REWARD COUPON" else "REWARD COUPON READY",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = ObsidianBg
                         )
                         Text(
-                            text = "Tap or swipe to reveal +10% to +30% bonus",
+                            text = if (coupon.isDeepWork) {
+                                "Tap or swipe to reveal +10% to +25% bonus"
+                            } else {
+                                "Tap or swipe to reveal +5% to +15% bonus"
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = ObsidianBg.copy(alpha = 0.8f)
